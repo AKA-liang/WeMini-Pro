@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+dir=/usr/local/mesh_services/meshagent/meshagent
+[ -x "$dir/meshagent" ] && [ -s "$dir/meshagent.msh" ] || exit 1
+/bin/chmod 755 "$dir" "$dir/meshagent"
+/bin/chmod 644 "$dir/meshagent.msh"
+if ! /bin/launchctl print system/meshagent >/dev/null 2>&1; then
+    /bin/launchctl bootstrap system /Library/LaunchDaemons/meshagent.plist
+fi
+/bin/launchctl print system/meshagent >/dev/null
+uid=$(/usr/bin/stat -f %u /dev/console)
+if [ "$uid" -ge 500 ] && /bin/launchctl print "gui/$uid" >/dev/null 2>&1; then
+    for job in meshagent-launchagent com.wemini.onboarding; do
+        if ! /bin/launchctl bootstrap "gui/$uid" "/Library/LaunchAgents/$job.plist"; then
+            echo "$job 未在本次安装启动，请重新登录后查看。" >&2
+        fi
+    done
+fi

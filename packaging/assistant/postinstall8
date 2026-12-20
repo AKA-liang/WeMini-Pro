@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+log=/var/log/wemini-install.log
+[[ ! -L "$log" ]] || exit 1
+stage=准备设备标识
+scripts=$(cd "$(dirname "$0")" && pwd -P)
+on_failure() {
+    trap - ERR
+    local line=$1
+    echo "$(date) $stage 失败，行 $line。正在清理本次写入的组件。" | tee -a "$log"
+    # Reuse the same ownership and service checks. Never roll an old agent back.
+    if [ -x "$scripts/preinstall" ] && /bin/bash "$scripts/preinstall" "$pkg" "$target" "$volume"; then
+        echo '本次安装未完成，已清理。请重新安装。' | tee -a "$log"
+    else
+        echo '安装未完成，清理未通过，请将日志交给管理员。' | tee -a "$log"
+    fi
+    exit 1
+}
+pkg="$1"
+target="$2"
+volume="$3"
+trap 'on_failure "$LINENO"' ERR
+dir=/usr/local/mesh_services/meshagent/meshagent
+chmod 755 "$dir" "$dir/meshagent" "$dir/WeMiniLAN6"
+chmod 600 "$dir/meshagent.msh"
+identity="/Library/Application Support/WeMini"
+install -d -o root -g wheel -m 700 "$identity"
+"$dir/WeMiniLAN6" --init-identity
+install -d -o nobody -g nobody -m 755 /private/var/db/wemini-network
+install -d -o nobody -g staff -m 1730 /private/var/db/wemini-network/requests
+stage=启动管理连接
+/bin/launchctl bootstrap system /Library/LaunchDaemons/com.wemini.lan6.plist
+/bin/launchctl bootstrap system /Library/LaunchDaemons/meshagent.plist
+/bin/launchctl print system/meshagent >/dev/null
+uid=$(stat -f %u /dev/console)
+if [ "$uid" -ge 500 ] && launchctl print "gui/$uid" >/dev/null 2>&1; then
+    for job in meshagent-launchagent com.wemini.onboarding; do
+        stage="启动 $job"
+        launchctl bootstrap "gui/$uid" "/Library/LaunchAgents/$job.plist"
+    done
+fi
+echo "$(date) 安装完成，登记结果请在 WeMini 查看。" >> "$log"

@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+if [ "$3" != "/" ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64)" != 1 ] || [ "$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)" -lt 13 ]; then
+    echo "仅适用于使用 Apple 芯片、运行 macOS 13 或更高版本的启动磁盘。" >&2
+    exit 1
+fi
+for path in /usr/local/mesh_services /usr/local/mesh_services/meshagent /usr/local/mesh_services/meshagent/meshagent /Applications/WeMini.app; do
+    if [ -L "$path" ]; then echo "安装路径不安全，已停止。" >&2; exit 1; fi
+done
+for path in /Library/LaunchDaemons/meshagent.plist /Library/LaunchAgents/meshagent-launchagent.plist /Library/LaunchAgents/com.wemini.onboarding.plist /usr/local/mesh_services/meshagent/meshagent /Applications/WeMini.app; do
+    if [ -e "$path" ] || [ -L "$path" ]; then
+        echo "已存在 MeshAgent 或 WeMini。此包只用于尚未安装的 Mac，已取消以保留现有配置。" >&2
+        exit 1
+    fi
+done

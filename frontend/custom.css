@@ -1,0 +1,711 @@
+/* WeMini | shared MeshCentral console, respecting native visibility and fullscreen sessions. */
+.wm-nav {display:none}
+body.wm-app {
+  --paper:#fff; --canvas:#f4f6fa; --ink:#172539; --muted:#576a81;
+  --rule:#dee5ef; --brand:#125bd2; --hover:#eaf2ff; --btn:#145fde;
+  --wm-font:Inter,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+}
+body.night.wm-app {
+  --paper:#181f2c; --canvas:#101621; --ink:#eef4ff; --muted:#a3b4ca;
+  --rule:#303c51; --brand:#8cbaff; --hover:#233652; --btn:#2768da;
+}
+body.wm-app.fullscreen:not(.menu_stack,.arg_hide,.fulldesk) #container {
+  grid-template-columns:164px minmax(0,1fr);
+  grid-template-rows:58px var(--tabs,0px) minmax(0,1fr) 36px;
+  background:var(--canvas);
+}
+.wm-app #masthead, .wm-app #page_leftbar, .wm-app #column_l, .wm-app #footer {
+  font-family:var(--wm-font); box-sizing:border-box;
+}
+.wm-app.fullscreen:not(.menu_stack,.arg_hide) #masthead {
+  display:flex; align-items:center; height:58px; padding:0 20px;
+  background:var(--paper); border-bottom:1px solid var(--rule); gap:12px;
+}
+.wm-app #masthead .title,.wm-app #masthead .title2 {
+  padding:0; float:none; height:auto; text-shadow:none; font-family:var(--wm-font);
+  color:var(--ink); line-height:1.3;
+}
+.wm-app #masthead .title {display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.65px;cursor:pointer}
+.wm-app #masthead .title:before {
+  content:"";width:26px;height:26px;border-radius:8px;background:
+  linear-gradient(#fff,#fff) 50% 35%/14px 3px no-repeat,
+  linear-gradient(#fff,#fff) 50% 63%/14px 3px no-repeat,
+  linear-gradient(140deg,#4b96ff,#1755cf);
+}
+.wm-app #masthead .title2 {font-size:13px;font-weight:500;color:var(--muted);margin-right:auto;border-left:1px solid var(--rule);padding-left:14px}
+.wm-app #masthead #logoutControl {margin:0 35px 0 0; font-size:12px}
+.wm-app #logoutControlSpan,.wm-app #logoutControlSpan a {color:var(--muted)}
+.wm-app #logoutControlSpan a {margin-left:8px;text-decoration:none}
+.wm-app.fullscreen:not(.menu_stack,.arg_hide) #topbar > div > div > div:not(#uiMenuButton) {background:none}
+.wm-app.fullscreen:not(.menu_stack,.arg_hide) #UserDummyMenuSpan {display:none!important}
+.wm-app.fullscreen:not(.menu_stack,.arg_hide) #uiMenuButton {
+  top:-45px;right:12px;z-index:10;width:26px;line-height:26px;text-align:center;
+  border-radius:7px;background:var(--canvas);color:var(--muted);font-size:0;
+}
+.wm-app #uiMenu {font-size:13px;line-height:normal;text-align:left}
+.wm-app.fullscreen:not(.menu_stack,.arg_hide) #uiMenuButton:before {content:"•••";font-size:13px;letter-spacing:1px}
+.wm-app #page_leftbar {background:var(--paper);width:100%;border-right:1px solid var(--rule);padding:5px 10px;overflow:auto}
+.wm-app #page_leftbar .lbbutton {
+  margin:4px 0;height:42px;width:auto;opacity:1;color:var(--muted);border-radius:9px;background:none
+}
+.wm-app #page_leftbar .lbbutton:has(.wm-nav) .lbtg {display:none}
+.wm-app .wm-nav {display:flex;align-items:center;gap:12px;padding:0 15px;height:100%;font-size:14px;font-weight:500;white-space:nowrap}
+.wm-app #page_leftbar .lbbutton:is(:hover,.lbbuttonsel,.lbbuttonsel2) {background:var(--hover);color:var(--brand)}
+.wm-app #page_leftbar .lbbuttonsel .wm-nav {font-weight:650}
+.wm-app #column_l {background:var(--canvas);color:var(--ink);padding:0 clamp(16px,3.4vw,46px);min-width:0}
+.wm-home #p1 {display:flex;flex-direction:column;height:100%;max-width:1520px;margin:0 auto}
+.wm-home #p1title {padding:26px 0 18px}
+.wm-home #p1title h1 {margin:0;padding:0;font:650 23px/34px var(--wm-font);color:var(--ink);letter-spacing:.02em}
+.wm-home #devListToolbarSpan {background:none;color:var(--ink);margin:0 0 14px;height:auto}
+.wm-home #devListToolbarSpan .h1,.wm-home #devListToolbarSpan .h2 {display:none}
+.wm-home #devListToolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;padding:0;font-size:0}
+.wm-home #devListToolbar label {display:inline-flex;align-items:center;font-size:12px;color:var(--muted)}
+.wm-home #devListToolbar :is(button, input:not([type=checkbox]), select) {
+  height:35px;box-sizing:border-box;padding:0 11px;border-radius:8px;background:var(--paper);
+  border:1px solid var(--rule);color:var(--ink);font:13px var(--wm-font);cursor:pointer;margin:0
+}
+.wm-home #devListToolbar #SearchInput {cursor:text;width:clamp(135px,16vw,280px);padding-right:25px}
+.wm-home #devListToolbar #SearchInput::placeholder {color:var(--muted)}
+.wm-home #devListToolbar #SearchInputClearButton img {left:-30px!important;top:-8px}
+.wm-home #devListToolbar #GroupActionButton:enabled {color:white;background:var(--btn)}
+.wm-home #devListToolbar #GroupActionButton:disabled {color:var(--muted);opacity:.65;cursor:not-allowed}
+.wm-home #devListToolbar :is(input,button,select):hover {border-color:var(--brand)}
+.wm-home #p1.wm-first #devListToolbarSpan,.wm-home #p1.wm-first #devListToolbarViewIcons {display:none!important}
+.wm-home #devListToolbarViewIcons .viewSelector {opacity:.72;background:var(--paper);border-radius:7px;border:1px solid var(--rule)}
+.wm-home #devListToolbarViewIcons .viewSelector:is(:hover,.viewSelectorSel) {opacity:1;border-color:var(--brand);background:var(--hover)}
+.wm-home.night #devListToolbarViewIcons .viewSelector > div,.wm-home.night #devListToolbar button img {filter:invert(1)}
+.wm-home #devListToolbarSpan :is(#devListToolbar,.auto-style1) {background:transparent;color:var(--muted)}
+.wm-home #devListToolbarSort {font:13px/35px var(--wm-font)}
+.wm-home #devListToolbarSort select {min-height:35px;margin-left:6px}
+.wm-home #xdevices > .DevSt {padding-inline:4px!important;margin-bottom:12px}
+.wm-home #xdevices .devHeaderx {color:var(--muted);font:13px/22px var(--wm-font)}
+.wm-home #xdevices [id^=DevxCol] > div:has(.e2t) {margin:0 8px 10px 0;max-width:100%;height:auto!important}
+.wm-home #xdevices table[id=devs]:has(.e2t) {background:var(--paper);border-radius:10px;border:1px solid var(--rule);padding:4px;max-width:100%}
+.wm-home #xdevices table[id=devs]:has(.e2t):is(:hover,:focus-within,:has(input:checked)) {background:var(--hover);border-color:var(--brand)}
+.wm-home #xdevices :is(.g1t,.g2t,.e2t,.baricon) {background:transparent;color:var(--muted)}
+.wm-home #xdevices .e1t {color:var(--ink);font:600 15px/24px var(--wm-font);text-overflow:ellipsis;overflow:hidden}
+.wm-home #xdevices .e2t {font:13px/20px var(--wm-font)}
+.wm-home #xdevices .DeviceCheckbox {width:15px;height:15px;cursor:pointer}
+.wm-home #xdevices .wm-tools {margin-top:8px}
+.wm-home #xdevices {max-height:none!important;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;color:var(--ink);font-size:14px;padding-bottom:8px}
+.wm-home #xdevices > table {
+  background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:13px;
+  border-collapse:separate;overflow:hidden;margin:0 0 14px!important;padding:0!important;
+}
+.wm-home #xdevices th {color:var(--muted)!important;background:var(--paper);font-size:12px}
+.wm-home #xdevices .DevSt {border-bottom:1px solid var(--rule);color:var(--ink);box-sizing:border-box;padding:15px 17px!important;line-height:24px;font-size:15px;font-weight:600}
+.wm-home #xdevices .DevSt .collapseImage {margin:0 9px 2px 0!important;padding:3px}
+.wm-home #xdevices .DevSt a, .wm-home #xdevices .wm-tools a {color:var(--brand);text-decoration:none;font:500 13px var(--wm-font);padding:5px 7px;border-radius:6px}
+.wm-home #xdevices .DevSt a:hover,.wm-home #xdevices .wm-tools a:hover {background:var(--hover)}
+.wm-home #xdevices td.DevSt > span:last-child {float:right}
+.wm-home #xdevices .wm-tools {display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:0!important;cursor:default!important}
+.wm-home #xdevices .wm-tools a {color:var(--muted)}
+.wm-home #xdevices .wm-tools a:first-child {color:var(--brand);margin-right:auto}
+.wm-home .wm-empty {text-align:center;display:flex;align-items:center;flex-direction:column;padding:clamp(23px,5vh,80px) 6px;gap:10px;font:14px/1.8 var(--wm-font);color:var(--muted)}
+.wm-home .wm-empty strong {font:650 20px/1.4 var(--wm-font);color:var(--ink)}
+.wm-home .wm-empty small {font-size:12px}
+.wm-home #xdevices .wm-download {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--btn);color:#fff;
+  padding:10px 19px;border-radius:9px;margin-top:12px;font:600 14px/22px var(--wm-font);
+  text-decoration:none;box-shadow:0 3px 8px #1353c125;transition:background .15s ease;
+}
+.wm-home #xdevices .wm-download:hover {background:#164fb4}
+.wm-home :is(#p1,#page_leftbar,#masthead) :focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+.wm-art {width:190px;height:108px;display:grid;place-items:center;margin-bottom:8px;
+  background:radial-gradient(ellipse at 50% 56%,var(--hover) 1%,transparent 70%)}
+.wm-unit {position:relative;margin-top:24px;width:110px;height:48px;border-radius:20px;
+  background:linear-gradient(90deg,#899ab0,#bbc9d8 12%,#e9eff6 52%,#bfccdb 87%,#8999ae);
+  box-shadow:0 14px 20px -9px #30497364,inset 0 -2px 1px #72839a55}
+.wm-unit:before {content:"";position:absolute;left:0;right:0;top:-23px;height:48px;
+  border-radius:17px;background:linear-gradient(140deg,#fff,#d8e2ef);box-shadow:inset 0 0 0 1px #bdcbdb}
+.wm-unit b,.wm-unit em {position:absolute;bottom:10px;width:10px;height:3px;border-radius:4px;background:#546579;left:18px}
+.wm-unit b+b {left:34px}
+.wm-unit em {left:auto;right:18px;background:#1fc99b;width:4px;height:4px;box-shadow:0 0 0 2px #f1fffd88}
+.wm-app #footer {background:var(--canvas);border:0;padding:0 22px;overflow:hidden}
+.wm-app #footer :is(td,a) {color:var(--muted);font:12px var(--wm-font);text-decoration:none}
+@media(max-width:900px) {
+  body.wm-app.fullscreen:not(.menu_stack,.arg_hide,.fulldesk) #container {grid-template-columns:72px minmax(0,1fr)}
+  .wm-app #page_leftbar {padding:0 5px}
+  .wm-app #page_leftbar .lbbutton {height:58px}
+  .wm-app .wm-nav {padding:0;flex-direction:column;justify-content:center;font-size:11px;gap:4px}
+}
+@media(max-height:650px) {
+  .wm-app .wm-empty {padding:14px 4px;gap:6px}
+  .wm-app #p1title {padding:12px 0}
+  .wm-app .wm-art {height:72px;transform:scale(.8);margin:0}
+}
+.wm-app #xdevices > br:last-child {display:none}
+.wm-app #dialog {
+  font:13px/1.55 var(--wm-font);color:var(--ink);background:var(--paper);
+  border:1px solid var(--rule);border-radius:13px;box-shadow:0 0 0 100vmax #040b1c70,0 16px 52px #050c2245;
+}
+.wm-app #dialog #dialogHeader {box-sizing:border-box;border-radius:12px 12px 0 0;color:var(--ink);font-weight:600;font-size:15px}
+.wm-app #dialog #id_dialogclose {color:var(--muted);padding-right:0}
+.wm-app #dialog :is(#dialogBody, #id_dialogOptions) {background:var(--paper);color:var(--ink)}
+.wm-app #agins_osx a {color:var(--muted)}
+.wm-app #agins_osx .wm-arm {color:var(--brand);font-weight:700;display:inline-block;margin:4px 0;padding:4px 6px;border-radius:5px;background:var(--hover)}
+
+
+/* Page chrome and native tab selection */
+.wm-app {--danger:#bd2b39;--warning:#88500a;--notice:#fff5dd;accent-color:var(--btn)}
+.wm-app.night {--danger:#ff9d9d;--warning:#ffcf82;--notice:#352c21;color-scheme:dark}
+.wm-app.wm-tabs {--tabs:44px}
+.wm-app #topbar {min-width:0;background:var(--paper);font:13px var(--wm-font)}
+.wm-app #topbar [id$=SubMenuSpan] {
+  height:44px;overflow:auto;background:transparent;scrollbar-width:thin;box-sizing:border-box;
+  border-bottom:1px solid var(--rule);padding:0 clamp(16px,3.4vw,46px)
+}
+.wm-app #topbar [id$=SubMenuSpan] table {width:auto;height:100%;background:transparent}
+.wm-app #topbar .topbar_td {
+  color:var(--muted);background:none;font:500 14px var(--wm-font);white-space:nowrap;
+  width:auto;padding:0 16px;border:0;box-shadow:none
+}
+.wm-app #topbar .topbar_td_end {background:none}
+.wm-app #topbar .topbar_td:hover {color:var(--brand);background:var(--hover)}
+.wm-app #topbar .topbar_td:is(.fullselect,.style3sel,.semiselect) {color:var(--brand);font-weight:650;box-shadow:inset 0 -3px var(--brand)}
+.wm-app #uiMenu,.wm-app .contextMenu {
+  background:var(--paper);border:1px solid var(--rule);border-radius:10px;color:var(--ink);
+  box-shadow:0 8px 30px #050c2230;font:13px/1.5 var(--wm-font)
+}
+.wm-app #uiMenu {top:34px}
+.wm-app #column_l {overflow:auto;font-size:14px;scrollbar-width:thin}
+.wm-app #column_l_bottomgap {display:none}
+.wm-app #column_l .backButton {margin:24px 12px 0 0;opacity:1;background:var(--paper);border:1px solid var(--rule);border-radius:8px}
+.wm-app #column_l .backButtonEx {background:none;color:var(--brand);font:22px/26px var(--wm-font);text-align:center}
+.wm-app #column_l .backButtonEx:before {content:"←"}
+.wm-app #column_l .backButton:hover {background:var(--hover)}
+.wm-app #p20title picture {display:none}
+.wm-app #column_l :is(#p20info,#p20info2,#p30info,#p51info) {line-height:1.8;overflow-wrap:anywhere}
+.wm-app #column_l :is(#p20info,#p20info2,#p30info,#p51info) table[style*="background-color"] {
+  background:var(--paper)!important;color:var(--ink)!important;border-color:var(--rule)!important;width:100%
+}
+.wm-app #column_l :is(#p20info,#p20info2,#p30info,#p51info) table[style*="background-color"] tr {background:transparent!important}
+.wm-app #column_l :is(#p20info,#p20info2,#p30info,#p51info) table[style*="background-color"] td {padding:7px 10px;border-bottom:1px solid var(--rule)}
+.wm-app #column_l > div[id^=p] {margin-inline:auto;max-width:1520px}
+.wm-app #column_l :is(#p2,#p3,#p4,#p5,#p6,#p40,#p41,#p42,#p43,#p50,#p52,#p60) {height:100%;box-sizing:border-box}
+.wm-app #column_l h1 {margin:0;padding:24px 0 18px;color:var(--ink);font:650 23px/34px var(--wm-font)}
+.wm-app #column_l #p1title h1 {padding:0}
+.wm-app :is(#column_l,#dialog) a {color:var(--brand);text-decoration:none;cursor:pointer}
+.wm-app :is(#column_l,#dialog) a:hover {text-decoration:underline;text-underline-offset:3px}
+.wm-app :is(#container,#dialog) :focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+.wm-app :is(#column_l,#dialog) :is(input[type=button],input[type=submit],button,select,input[type=search]) {
+  box-sizing:border-box;background:var(--paper);border:1px solid var(--rule);border-radius:7px;
+  padding:5px 10px;min-height:32px;color:var(--ink);font:13px var(--wm-font);cursor:pointer
+}
+.wm-app :is(#column_l,#dialog) :is(input,button,select):enabled:hover {border-color:var(--brand)}
+.wm-app :is(#column_l,#dialog) :is(input,button,select):disabled {opacity:.55;cursor:not-allowed}
+.wm-app #column_l input[type=search] {cursor:text}
+.wm-app #column_l :is(#UserNewAccountButton,#NewUserGroupButton,#UsersGroupActionButton,#UsersGroupsGroupActionButton,#p5UploadButton):enabled,
+.wm-app #dialog #idx_dlgOkButton {background:var(--btn);border-color:var(--btn);color:#fff}
+.wm-app #column_l #p5DeleteFileButton:enabled,.wm-app #dialog #idx_dlgDeleteButton {color:var(--danger)}
+.wm-app #column_l :is(.g1,.g2,.h1,.h2) {background:none;width:6px}
+.wm-app #column_l :is(.bar,.sbar,.e2,.areaHead,.areaHead2,.areaHead3,.style6,.style14,.auto-style1,.pTable) {
+  background:var(--paper);color:var(--ink);font-family:var(--wm-font)
+}
+.wm-app #column_l :is(.bar,.sbar):hover {background:var(--hover)}
+.wm-app #column_l :is(.pTable,.areaHead,#p5toolbar,#p5toolbarBottom) {
+  border:1px solid var(--rule);border-radius:10px;overflow:hidden;border-spacing:0
+}
+.wm-app #column_l .pTable td:not(.h1,.h2) {padding:8px 3px;line-height:36px}
+.wm-app #column_l .pTable select {margin:0 8px 0 4px}
+.wm-app #column_l .pTable img {vertical-align:middle}
+.wm-app #column_l :is(.p3eventsTable,.p3usersTable) :is(.DevSt,.userTableHeader,th) {
+  color:var(--muted);font:600 13px/30px var(--wm-font);border-color:var(--rule)
+}
+.wm-app #column_l .p3eventsTable .style10 {background:transparent;color:var(--ink);padding:7px 4px;line-height:20px}
+.wm-app #column_l .p3eventsTable tr:has(.style10):hover,
+.wm-app #column_l .p3eventsTable .style10s,.wm-app #column_l .filelist:hover {background:var(--hover)}
+.wm-app #column_l .p3usersTable .baricon {background:transparent}
+.wm-app #column_l .p3usersTable .bar {padding:6px 0;border-radius:6px;font-size:14px}
+.wm-app #column_l .filelist {padding:5px 3px;box-sizing:border-box}
+.wm-app.night #column_l .pTable img {filter:brightness(1.7)}
+.wm-app.night #usersListToolbarSettings {filter:invert(.8)!important}
+.wm-app #column_l :is(#p3events,#p3users,#p5filetable,#p50groups,#p41events,#p31events,#p16events) {
+  background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-sizing:border-box;
+  padding:8px 10px;margin:12px 0;scrollbar-width:thin;overflow:auto
+}
+.wm-app #column_l :is(#p3,#p4,#p5) {display:flex;flex-direction:column}
+.wm-app #column_l :is(#p3events,#p3users,#p5filetable) {flex:1;min-height:140px;max-height:none!important;height:auto!important}
+.wm-app #p5toolbar :is(#p5filehead,#p5filesubhead) {background:var(--paper);padding:7px 10px;line-height:38px}
+.wm-app #p5toolbar #p5filesubhead {border-top:1px solid var(--rule);color:var(--muted)}
+.wm-app #p5toolbarBottom td {padding:7px 12px;font-size:13px}
+.wm-app #column_l :is(#p2info,#p6info) {height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:14px}
+.wm-app #column_l :is(#p2,#p6) {max-width:1180px}
+.wm-app :is(#p2AccountActions,#p2AccountSecurity,#p2ServerActions,#serverStats,#serverWarningsDiv) {
+  box-sizing:border-box;margin:0 0 18px;padding:18px 20px;background:var(--paper);
+  border:1px solid var(--rule);border-radius:13px
+}
+.wm-app :is(#p2info,#p6info) strong {font-size:15px}
+.wm-app :is(#p2info,#p6info) p {margin:0 0 12px}
+.wm-app #p2AccountImageFrame {margin:12px 24px 8px 14px;position:relative;z-index:1}
+.wm-app :is(#p2AccountImage,#MainUserImageEx) {display:block;width:58px;height:58px;margin:6px auto;border-radius:50%;box-shadow:none;background:var(--hover)}
+.wm-app #p2AccountImageFrame a {font-size:12px}
+.wm-app :is(#p2AccountSecurity,#p2ServerActions) > div,.wm-app #p2AccountActions .mL {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:7px 12px;
+  margin:0!important
+}
+.wm-app #p2AccountSecurity > div {margin-right:98px!important}
+.wm-app #p2AccountActions .mL span:not(#p2nextPasswordUpdateTime) {display:contents}
+.wm-app #p2AccountActions .mL br,.wm-app #p2nextPasswordUpdateTime:empty,
+.wm-app #p2ServerActions .p2AccountActions,.wm-app #p6title #MainMeshImage {display:none}
+.wm-app #p2AccountSecurity > div > div {position:relative}
+.wm-app #p2AccountSecurity .p2AccountActions {position:absolute;right:25px;top:9px;pointer-events:none}
+.wm-app #p2AccountSecurity .p2AccountActions span {color:var(--brand)}
+.wm-app #column_l :is(#p2AccountSecurity,#p2AccountActions,#p2ServerActions) a {
+  display:flex;align-items:center;gap:6px;justify-content:space-between;box-sizing:border-box;
+  padding:10px 12px;background:var(--canvas);border-radius:8px;color:var(--ink);
+  font:14px/20px var(--wm-font);text-decoration:none
+}
+.wm-app :is(#p2AccountSecurity,#p2AccountActions,#p2ServerActions) a:after {content:"›";font:19px/1 var(--wm-font);color:var(--muted)}
+.wm-app #column_l #p2AccountActions a[onclick*=DeleteAccount] {color:var(--danger)}
+.wm-app #column_l :is(#p2AccountSecurity,#p2AccountActions,#p2ServerActions) a:hover {background:var(--hover);color:var(--brand)}
+.wm-app #p2meshes {display:flex;flex-wrap:wrap;gap:10px;padding:12px 0}
+.wm-app #p2meshes > div {max-width:100%;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px!important;box-sizing:content-box;width:min(310px,100% - 22px)!important}
+.wm-app #p2meshes > div:hover {border-color:var(--brand)}
+.wm-app #p2meshes > div > div:first-child,.wm-app #p2meshes :is(.g1,.g2) {display:none}
+.wm-app #p2meshes .e2 {width:calc(100% - 60px)!important;background:transparent;color:var(--muted);font-size:13px}
+.wm-app #p2meshes .e1 {color:var(--ink);font:600 15px/26px var(--wm-font)}
+.wm-app #p2meshes .mi {transform:scale(.68)}
+.wm-app #p6info > br,.wm-app #serverWarningsDiv > br {display:none}
+.wm-app #serverStats {margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+.wm-app #serverStats :is(#serverCpuChartView,#serverMemoryChartView) {display:flex;align-items:center}
+.wm-app #serverStats .chartViewCanvas {float:left;width:58px;text-align:left}
+.wm-app #serverStats .chartViewText {width:calc(100% - 64px);color:var(--muted)}
+.wm-app #serverStats .chartViewText b {color:var(--ink)}
+.wm-app #serverStatsTable {grid-column:1/-1}
+.wm-app #serverStatsTable > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));column-gap:22px}
+.wm-app #serverStatsTable .userTableHeader {grid-column:1/-1;border:none;font-weight:600;padding-top:10px}
+.wm-app #serverStatsTable .serverStateTableCell {width:100%;background:transparent;border-top:1px solid var(--rule);height:36px;color:var(--muted);font-size:13px;margin:0}
+.wm-app #serverStatsTable td span:last-child {color:var(--ink);font-weight:600}
+.wm-app #serverWarningsDiv {background:var(--notice);color:var(--warning);overflow-wrap:anywhere}
+.wm-app #serverWarningsDiv :is(#serverWarnings,#serverCertWarnings) {margin:8px 0 0;line-height:1.7}
+.wm-app #serverWarnings > div {color:var(--warning)!important}
+.wm-app #serverWarnings summary {cursor:pointer}
+.wm-app #serverWarnings details b {font:12px/1.6 monospace;user-select:text}
+
+
+/* Use native dialog positioning when a viewer or drag operation supplies its own size. */
+.wm-app #dialog {
+  top:clamp(12px,16vh,160px);left:max(10px,50% - 221px);width:440px;max-width:calc(100vw - 22px);
+  max-height:calc(100dvh - clamp(12px,16vh,160px) - 12px);overflow:auto;scrollbar-width:thin
+}
+.wm-app #dialog #dialogHeader {position:sticky;top:0;z-index:2;padding:13px 16px;margin:0 0 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.wm-app #dialog #id_dialogclose {cursor:pointer;text-align:center;width:24px;border-radius:6px}
+.wm-app #dialog #id_dialogclose:hover {background:var(--hover);color:var(--brand)}
+.wm-app #dialog #dialogBody {margin:0 14px 14px}
+.wm-app #dialog :is(input:not([type]),input[type=text],input[type=password],input[type=email],input[type=number],input[type=url],textarea,select) {
+  border:1px solid var(--rule);border-radius:6px;padding:4px 6px;box-sizing:border-box;
+  background-color:var(--canvas);color:var(--ink);min-height:29px;max-width:100%;font:13px/1.45 var(--wm-font)
+}
+.wm-app #dialog #idx_dlgButtonBar {padding:11px 16px;margin:0;border-top:1px solid var(--rule);background:var(--paper);position:sticky;bottom:0}
+.wm-app #dialog #idx_dlgButtonBar input {margin-left:8px;min-width:72px}
+.wm-app #dialog #idx_dlgButtonBar input:hover:enabled {filter:brightness(.95)}
+.wm-app #dialog #idx_dlgMoreButtons {padding-top:5px}
+.wm-app #dialog .dialogTextLog {font:12px/1.6 monospace;overflow-wrap:anywhere}
+.wm-app #dialog #id_dialogMessage {overflow-wrap:anywhere}
+.wm-app #dialog :is(#p4hname,#p4hemail,#p4hp1,#p4hp2) {color:var(--ink)!important}
+.wm-app #dialog :is(#p4hname,#p4hemail,#p4hp1,#p4hp2)[style*="rgb(123, 36, 28)"] {color:var(--danger)!important}
+.wm-app #dialog #id_dialogOptions > table {border-spacing:2px 4px}
+.wm-app #dialog #idx_dlgButtonBar #idx_dlgOkButton:disabled {background:var(--hover);border-color:var(--rule);color:var(--muted);opacity:1}
+.wm-app #dialog #agins_osx .wm-arm {color:var(--brand)}
+@media(max-width:700px) {
+  .wm-app #column_l {padding:0 10px}
+  .wm-app #column_l h1 {font-size:20px;padding:12px 0}
+  .wm-app #column_l .backButton {margin-top:12px}
+  .wm-app :is(#p2AccountActions,#p2AccountSecurity,#p2ServerActions,#serverStats,#serverWarningsDiv) {padding:12px;margin-bottom:12px}
+  .wm-app #p2AccountImageFrame {margin:4px 12px}
+  .wm-app #p2AccountSecurity > div {margin-right:78px!important}
+  .wm-app #topbar .topbar_td {padding:0 10px}
+  .wm-app #masthead .title2 {display:none}
+  .wm-app #masthead .title {margin-right:auto}
+  .wm-app #column_l .pTable td div {float:none!important}
+}
+@media(max-height:550px) {
+  .wm-app #dialog {top:10px;max-height:calc(100dvh - 22px)}
+  .wm-app #column_l :is(#p3events,#p3users,#p5filetable) {min-height:96px}
+}
+
+
+/* Common row treatment. Keep the native hit targets, checkbox values and focus order. */
+.wm-app {--success:#097557}
+.wm-app.night {--success:#66d9b4}
+.wm-app #column_l .wm-symbol {
+  display:inline-grid;place-items:center;width:30px;height:30px;margin:0;
+  background:var(--hover);color:var(--brand);border-radius:8px;vertical-align:middle
+}
+.wm-app #column_l .wm-symbol svg {pointer-events:none}
+.wm-app #column_l :is(.DeviceCheckbox,.UserCheckbox,.UserGroupCheckbox,.fcb) {
+  width:15px;height:15px;vertical-align:middle;accent-color:var(--btn);cursor:pointer
+}
+.wm-app #column_l :is(.UserCheckbox,.fcb):disabled {cursor:not-allowed}
+.wm-app #column_l :is(.p3eventsTable,.p3usersTable) tr[tabindex]:focus-visible {outline-offset:-2px}
+.wm-app #column_l :is(.filelist,.p3usersTable tr):has(input:checked) {background:var(--hover)}
+
+/* Device selection, status and group links */
+.wm-home #xdevices table[id=devs]:has(.e2t) {padding:8px;border-spacing:0}
+.wm-home #xdevices table[id=devs] .wm-symbol {width:42px!important;height:42px;margin-left:6px;border-radius:12px}
+.wm-home #xdevices table[id=devs] .wm-symbol svg {width:24px;height:24px}
+.wm-home #xdevices .e2t {font-size:12px}
+.wm-home #xdevices .wm-connected {color:var(--success);font-weight:600}
+.wm-home #xdevices .deviceNotifyDot {top:6px;right:8px}
+.wm-home #xdevices .deviceNotifyDotSub {box-shadow:none;background-color:var(--btn)}
+.wm-home #xdevices .wm-connected:before,.wm-app #p3users .wm-online:before {
+  display:inline-block;content:"";width:7px;height:7px;margin:0 6px 2px 0;border-radius:50%;background:currentColor
+}
+.wm-home #xdevices .DevSt a {margin-left:7px;padding:6px 10px;background:var(--hover)}
+.wm-home #xdevices .DevSt a:hover {color:white;background:var(--btn)}
+.wm-home #xdevices .wm-tools {border-top:1px solid var(--rule)!important;padding-top:10px}
+
+/* Timeline */
+.wm-app :is(#p3events,#p16events) .p3eventsTable .DevSt {font-size:14px;line-height:36px;border-color:var(--rule)}
+.wm-app :is(#p3events,#p16events) .p3eventsTable tr[tabindex] > td {height:34px;border-bottom:1px solid var(--rule)}
+.wm-app :is(#p3events,#p16events) .p3eventsTable tr[tabindex]:nth-last-child(2) > td {border-bottom:none}
+.wm-app :is(#p3events,#p16events) .p3eventsTable tr[tabindex] > td:first-child {padding:0 7px;width:30px!important}
+.wm-app :is(#p3events,#p16events) .p3eventsTable .style10 {padding:7px 0;color:var(--ink);overflow-wrap:anywhere;font-size:14px}
+.wm-app :is(#p3events,#p16events) time {display:inline-block;min-width:74px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.wm-app :is(#p3events,#p16events) .style10 a {font-weight:600}
+
+/* Files. Root entries are locations and cannot be renamed or edited. */
+.wm-app #p5filehead > div:last-child {display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0;line-height:0}
+.wm-app #p5filehead input:disabled:not(#p5SelectAllButton) {display:none}
+.wm-app #p5filehead:has(#p5FolderUp:disabled) > div:last-child:after {
+  content:"打开文件夹后，可上传文件或新建文件夹";font:13px/20px var(--wm-font);color:var(--muted);padding-left:6px
+}
+.wm-app #p5currentpath {font:14px var(--wm-font)}
+.wm-app #p5currentpath a:last-child {color:var(--ink);font-weight:600}
+.wm-app #p5files .filelist {padding:9px 10px;min-height:50px;line-height:31px;border-bottom:1px solid var(--rule);font-size:14px}
+.wm-app #p5files .filelist:last-child {border:0}
+.wm-app #p5files .filelist > input {margin:8px 12px 0 1px}
+.wm-app #p5files .filelist .wm-symbol {margin:0 12px 0 0}
+.wm-app #p5files .filelist a {font-weight:500;color:var(--ink)}
+.wm-app #p5files .filelist a:hover {color:var(--brand)}
+.wm-app #p5files .filelist > span[style],.wm-app #p5files .fsize {color:var(--muted);font-size:13px}
+.wm-app #p5files.wm-no-files:after {display:block;content:"此文件夹为空";text-align:center;padding:36px;color:var(--muted)}
+.wm-app #p5toolbarBottom:has(#p5bottomstatus:empty) {display:none}
+
+/* Account list */
+.wm-app #p3users .p3usersTable th {padding:4px 8px 10px}
+.wm-app #p3users .p3usersTable th:first-child {text-align:left;padding-left:85px}
+.wm-app #p3users .p3usersTable .userTableHeader.wm-online {color:var(--success)}
+.wm-app #p3users .p3usersTable .userTableHeader {font-size:13px;padding:4px 10px;background:var(--canvas);border:0;border-radius:6px}
+.wm-app #p3users .p3usersTable tr[tabindex] > td {padding:6px 4px;border-bottom:1px solid var(--rule);font-size:14px}
+.wm-app #p3users .p3usersTable tr[tabindex]:hover {background:var(--hover)}
+.wm-app #p3users .p3usersTable tr[tabindex] .bar {background:none;font-size:14px;height:30px;line-height:30px;margin:0;display:flex;align-items:center}
+.wm-app #p3users .p3usersTable .bar > div[onclick] {flex:1;min-width:0}
+.wm-app #p3users .p3usersTable .baricon {width:36px;height:30px;display:grid;place-items:center}
+.wm-app #p3users .p3usersTable .wm-symbol {border-radius:50%}
+.wm-app #p3users .p3usersTable .bar .g1,.wm-app #p3users .p3usersTable .bar .g2 {background:none;width:9px}
+@media(max-width:700px) {
+  .wm-app :is(#p3events,#p16events) time {display:block;line-height:20px}
+  .wm-app #p5filehead:has(#p5FolderUp:disabled) > div:last-child:after {font-size:12px}
+  .wm-home #xdevices .DevSt a {padding:5px;margin-left:3px}
+}
+
+
+/* Device workspace */
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) {
+  display:flex;flex-direction:column;height:100%;min-height:320px;min-width:0;padding-bottom:4px;box-sizing:border-box
+}
+.wm-app #column_l :is(#p10title,#p11deviceNameHeader,#p12title,#p13title,#p15title,#p16title,#p17title,#p18title) {
+  display:flex;align-items:center;gap:12px;padding:17px 0;flex:none
+}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) .backButton {margin:0;float:none}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 {
+  flex:1;min-width:0;font:650 21px/32px var(--wm-font);padding:0;overflow-wrap:anywhere
+}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span {font:500 16px/24px var(--wm-font);color:var(--muted)}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span > span[style*="color"] {color:var(--muted)!important;font-size:13px!important}
+.wm-app #column_l :is(#p11title,#p12title) [id^=devListToolbarViewIcons] {order:2;float:none}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) .hoverButton {opacity:.75;margin-left:4px}
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) .hoverButton:hover {opacity:1}
+
+/* Device information, actions and history */
+.wm-app #p10info {height:auto!important;max-height:none!important;min-height:0;flex:1;scrollbar-width:thin}
+.wm-app #p10info > table,.wm-app #p10html2 table,.wm-app #p10html4 table[style*="background-color"],
+.wm-app #p10html5 table[style*="background-color"] {
+  background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--rule)!important;
+  border-spacing:0;border-collapse:separate!important;border-radius:12px;overflow:hidden;box-sizing:border-box
+}
+.wm-app #p10info > table {padding:12px 18px 16px}
+.wm-app #p10html > table {border-spacing:0;margin-bottom:3px}
+.wm-app #p10html > table td {font:14px/22px var(--wm-font);padding:5px 8px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.wm-app #p10html .style7 {color:var(--muted);width:135px;font-size:13px}
+.wm-app #p10html .style9 {color:var(--ink)}
+.wm-app #p10html .style9 i {color:var(--muted);font-style:normal}
+.wm-app #p10html input[type=button] {margin:5px 6px 0 0}
+.wm-app #p10info > table > tbody > tr > td:last-child {text-align:center;width:158px!important}
+.wm-app #p10info a:has(> #MainComputerImage) {
+  display:inline-flex;align-items:center;justify-content:center;width:104px;height:104px;
+  margin:30px auto 12px;border-radius:22px;background:var(--canvas);border:1px solid var(--rule)
+}
+.wm-app #p10info a:has(> #MainComputerImage):hover {border-color:var(--brand)}
+.wm-app #p10info #MainComputerImage {width:74px;height:74px;object-fit:contain}
+.wm-app #MainComputerState {color:var(--ink);font:500 13px/22px var(--wm-font)}
+.wm-app #p10info .deviceNotifyDotSub {background:var(--btn);box-shadow:none}
+.wm-app #p10html2 table {margin:14px 0 8px;table-layout:fixed}
+.wm-app #p10html2 table :is(thead,thead tr),.wm-app #p10info :is(#p10html4,#p10html5) tr {background:transparent!important}
+.wm-app #p10html2 .altBack {background:color-mix(in srgb,var(--canvas) 55%,transparent)}
+.wm-app #p10html2 tr > td:first-child {width:112px!important;font-variant-numeric:tabular-nums;color:var(--muted)}
+.wm-app #p10html2 :is(td,th),.wm-app #p10info :is(#p10html4,#p10html5) td {
+  padding:6px 10px;border-bottom:1px solid var(--rule);font-size:13px;overflow-wrap:anywhere
+}
+.wm-app #p10html2 thead tr,.wm-app #p10html2 thead td {font-weight:600;color:var(--ink)}
+.wm-app #p10html2 .pwsBlack {background:var(--muted)}
+.wm-app #p10html2 .pwsDarkgreen {background:var(--success)}
+.wm-app #p10html2 .pwsBlue {background:var(--btn)}
+.wm-app #p10info :is(#p10html3,#p10html4,#p10html5) {color:var(--muted);font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+
+/* Preserve the native session areas. Calculate the usable surface from the actual toolbars. */
+.wm-app #deskarea0,.wm-app #termTable,.wm-app #p13toolbar,.wm-app #p13filetable {
+  border:1px solid var(--rule);border-radius:12px;box-sizing:border-box;min-width:0;
+  background:var(--paper);color:var(--ink);overflow:hidden
+}
+.wm-app #deskarea0,.wm-app #termTable {flex:1;min-height:230px;height:auto!important;max-height:none!important}
+.wm-app #deskarea0 {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"deskarea1" "deskarea3" "deskarea4"}
+.wm-app #deskarea3x {grid-area:deskarea3;height:auto!important;max-height:none!important;min-height:0}
+.wm-app #termTable > table {display:block;height:100%;table-layout:fixed}
+.wm-app #termTable > table > tbody {display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.wm-app #termTable > table > tbody > tr {display:block;min-width:0;min-height:0}
+.wm-app #termTable > table > tbody > tr > td {display:block;box-sizing:border-box}
+.wm-app #termTable #termarea3x {height:100%!important;max-width:none!important;min-height:0;overflow:hidden}
+.wm-app #termTable #termarea3xdiv {height:100%!important;max-width:100%}
+.wm-app #p13toolbar {width:100%;border-spacing:0;flex:none}
+.wm-app #column_l :is(#p11,#p12,#p13,#p15,#p18) :is(.areaHead,.areaFoot) {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:50px;height:auto;width:100%;
+  border:0;border-radius:0;box-sizing:border-box;background:var(--paper);color:var(--ink);
+  padding:8px 12px;font:13px/22px var(--wm-font);overflow:visible
+}
+.wm-app #column_l :is(#p11,#p12,#p13) .areaHead {border-bottom:1px solid var(--rule)}
+.wm-app #column_l :is(#p11,#p12) .areaFoot {border-top:1px solid var(--rule)}
+.wm-app #column_l :is(#p11,#p12,#p13,#p15,#p18) :is(.areaHead,.areaFoot) > div {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;float:none;padding:0
+}
+.wm-app #column_l :is(#p11,#p12,#p13,#p15,#p18) :is(.areaHead,.areaFoot) > .toright2 {order:1;margin-left:auto}
+.wm-app #column_l :is(#p11,#p12) .areaFoot > .toright2:has(#DeskMonitorSelectionSpan:empty) {display:none}
+.wm-app #column_l :is(#p11,#p12,#p13,#p15,#p18) :is(.areaHead,.areaFoot) :is(input[type=button],select) {margin:0;padding:4px 10px;height:32px}
+.wm-app #column_l :is(#p11,#p12,#p13) .areaHead > div > span[id$=span] {margin-right:0!important}
+.wm-app #column_l :is(#connectbutton1,#connectbutton2,#p13Connect):enabled {color:#fff;background:var(--btn);border-color:var(--btn);min-width:76px;font-weight:600}
+.wm-app #column_l :is(#connectbutton1,#connectbutton2,#p13Connect):enabled:hover {background:#1754b6}
+.wm-app #column_l :is(#disconnectbutton1,#disconnectbutton2,#p13Disconnect):enabled {color:var(--danger);border-color:currentColor}
+.wm-app #column_l :is(#deskstatus,#termstatus,#p13Status) {color:var(--muted);margin-left:5px;white-space:nowrap}
+.wm-app #column_l :is(#deskstatus,#termstatus,#p13Status):before {content:"";display:inline-block;width:7px;height:7px;margin:0 7px 2px 0;border-radius:50%;background:currentColor}
+.wm-app #column_l .wm-live :is(#deskstatus,#termstatus,#p13Status) {color:var(--success)}
+.wm-app #column_l .wm-icon-tool {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;float:none;
+  cursor:pointer;font-size:0;background:var(--paper);border:1px solid var(--rule);width:32px;height:32px;
+  border-radius:7px;opacity:1;color:var(--ink)
+}
+.wm-app .wm-icon-tool > div {display:none}
+.wm-app .wm-icon-tool svg {width:17px;height:17px;pointer-events:none}
+.wm-app #deskarea1 .wm-icon-tool {order:2}
+.wm-app #deskarea1 [onclick^="toggleAspectRatio"] {order:3;margin-left:2px}
+.wm-app #deskarea1 #deskActionsSettings {margin-right:5px}
+.wm-app #column_l .wm-icon-tool:hover,.wm-app #column_l .wm-desk-action:hover {color:var(--brand);background:var(--hover);border-color:var(--brand)}
+.wm-app #column_l #deskarea4 .wm-desk-action {position:relative;box-sizing:border-box;color:var(--muted);width:28px;height:30px;border-radius:6px;margin:0;padding:0}
+.wm-app #deskarea4 .wm-desk-action svg {position:absolute;inset:0;margin:auto;pointer-events:none;width:17px;height:17px}
+.wm-app #deskarea4 .wm-desk-action img {display:block;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.wm-app #deskarea4 :is(#DeskTimer,#DeskLatency),.wm-app #termTable :is(#TermTimer,#TermLatency) {color:var(--muted);font-variant-numeric:tabular-nums}
+.wm-app #deskarea4 #DeskControlSpan {white-space:nowrap}
+.wm-app #deskarea4 #DeskControl {vertical-align:middle;cursor:pointer}
+.wm-app #column_l #termtitle {max-width:26vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.wm-app #column_l #termTable .areaFoot input {font-family:Consolas,monospace}
+.wm-session-hint {display:none}
+.wm-app #column_l .wm-idle .wm-session-hint {
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;pointer-events:none;background:var(--paper);color:var(--muted);font:14px/22px var(--wm-font)
+}
+.wm-app .wm-session-hint svg {width:30px;height:30px;padding:16px;border-radius:18px;color:var(--brand);background:var(--hover)}
+.wm-app #p11:has(#p11DeskConsoleMsg:not([style*="display: none"],[style*="display:none"])) .wm-session-hint,
+.wm-app #p12:has(#p12TermConsoleMsg:not([style*="display: none"],[style*="display:none"])) .wm-session-hint {visibility:hidden}
+
+
+.wm-app #column_l #p13toolbar tr:has(.areaHead) {display:block}
+.wm-app #column_l #p13toolbar tbody {display:block}
+.wm-app #column_l #p13toolbar tr {display:block}
+.wm-app #column_l #p13toolbar :is(.areaHead2,.areaHead3) {display:block;width:100%;box-sizing:border-box;background:var(--paper);padding:7px 12px;height:auto;line-height:34px}
+.wm-app #column_l #p13toolbar .areaHead2 > div:last-child {display:flex;flex-wrap:wrap;gap:6px;line-height:0;font-size:0}
+.wm-app #column_l #p13toolbar .areaHead2 input {margin:0!important}
+.wm-app #column_l #p13toolbar .areaHead2 input:disabled {display:none}
+.wm-app #column_l #p13toolbar .areaHead3 {border-top:1px solid var(--rule);display:flow-root;overflow-wrap:anywhere}
+.wm-app #column_l #p13:not(.wm-live) #p13toolbar tr:not(:first-child) {display:none}
+.wm-app #column_l #p13.wm-idle .areaHead {border:0}
+.wm-app #p13toolbarBottom:has(#p13bottomstatus:empty) {display:none}
+.wm-app #p13filetable {min-height:125px;position:relative;flex:1;overflow:auto;height:auto!important;margin-top:10px;scrollbar-width:thin;padding:6px}
+.wm-app #p13files .filelist:has(> .fcb) {padding:6px 9px;line-height:32px;border-bottom:1px solid var(--rule);border-radius:6px}
+.wm-app #p13files .filelist > .fcb {margin:8px 12px 0 0}
+.wm-app #p13files .filelist .wm-symbol {margin-right:10px}
+.wm-app #p13files .filelist a {color:var(--ink)}
+.wm-app #p13files .filelist a:hover {color:var(--brand)}
+.wm-app #p13files .filelist > :is(.fsize,span[style]) {color:var(--muted);font-size:13px}
+.wm-app #column_l #p13DeleteFileButton {color:var(--danger)}
+.wm-app #column_l #p13UploadButton {background:var(--btn);border-color:var(--btn);color:white}
+.wm-app #dialog7 .dtab {background:none;border:0;display:flex;gap:6px}
+.wm-app #dialog7 .dtab button.active {background:var(--hover);color:var(--brand)}
+.wm-app #dialog7 .tabcontent {border:none;padding:0}
+.wm-app #dialog7 .tabcontent > div {align-items:center;line-height:28px;margin:7px 0}
+.wm-app #dialog7 .tabcontent select {direction:ltr;height:32px}
+.wm-app #dialog7 #d7desktopOtherSettings {align-items:flex-start;padding-top:9px;border-top:1px solid var(--rule)}
+.wm-app #dialog7 #d7otherset2 {width:200px;line-height:26px}
+.wm-app #dialog7 input[type=checkbox] {vertical-align:middle;margin:0 7px 2px 0}
+@media(max-width:960px) {
+  .wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 {font-size:18px}
+  .wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span {font-size:14px}
+  .wm-app #column_l :is(#p11,#p12,#p13,#p15,#p18) :is(.areaHead,.areaFoot) {padding:7px 8px}
+  .wm-app #p10info > table {padding:8px}
+  .wm-app #p10info > table > tbody > tr > td:last-child {width:120px!important}
+  .wm-app #p10html .style7 {width:90px}
+}
+@media(max-width:700px) {
+  .wm-app #column_l :is(#p10title,#p11deviceNameHeader,#p12title,#p13title,#p15title,#p16title,#p17title,#p18title) {padding:10px 0;gap:8px}
+  .wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 {line-height:24px}
+  .wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span {display:block;line-height:20px}
+  .wm-app #p10info > table > tbody > tr {display:flex;flex-direction:column}
+  .wm-app #p10info > table > tbody > tr > td:last-child {width:100%!important;order:-1;display:flex;align-items:center;gap:10px}
+  .wm-app #p10info a:has(> #MainComputerImage) {width:48px;height:48px;border-radius:10px;margin:4px}
+  .wm-app #p10info #MainComputerImage {width:36px;height:36px}
+  .wm-app #MainComputerState {width:auto}
+  .wm-app #column_l #deskarea1 .wm-icon-tool {width:30px}
+  .wm-app #p13files .fsize {display:block;float:none;clear:both}
+  .wm-app #p13files .filelist:has(> .fcb) {display:flow-root;white-space:normal;overflow-wrap:anywhere}
+}
+
+
+/* Generated device panels share one workspace. Allow scrolling only inside the content. */
+.wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span {
+  margin-left:12px;padding-left:12px;border-left:1px solid var(--rule)
+}
+.wm-app #p10info #MainComputerImage + svg {display:none}
+.wm-app #p10info #MainComputerImage[src$="icons256-1-1.png"] {display:none}
+.wm-app #p10info #MainComputerImage[src$="icons256-1-1.png"] + svg {display:block;width:55%;height:55%;stroke-width:1.4;color:var(--brand)}
+.wm-app #p10info #MainComputerImage.gray + svg {color:var(--muted)}
+.wm-app #p10info :is(#p10html3,#p10html4,#p10html5) a {display:inline-flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px}
+.wm-app #p10info :is(#p10html3,#p10html4,#p10html5) a:hover {background:var(--hover)}
+.wm-app #p10info :is(#p10html4,#p10html5) :is(thead,th,td) {background:transparent!important;color:var(--ink)!important}
+.wm-app #column_l #deskarea4 {align-self:end;min-width:0;row-gap:6px;z-index:1}
+.wm-app #column_l #deskarea4 .toright2 {gap:4px}
+.wm-app #deskarea4 :is(#DeskTimer,#DeskLatency):empty {display:none}
+.wm-app #column_l #deskarea4 .toright2 > span:not([id]) {display:none}
+.wm-app #column_l #deskarea4 #deskkeys {max-width:min(175px,42vw)}
+.wm-app #column_l #deskarea4 #DeskControlSpan {cursor:pointer;color:var(--ink)!important}
+.wm-app #column_l #deskarea4 #DeskControlSpan:not(:has(:checked)) {color:var(--muted)!important}
+.wm-app #DeskControlSpan:not(:has(:checked))::after {content:"已关闭";color:var(--brand)}
+.wm-app #column_l .wm-connecting :is(#deskstatus,#termstatus,#p13Status) {color:var(--brand)}
+.wm-app #column_l :is(#p16events,#p17info,#p18info) {
+  height:auto!important;min-height:0;max-height:none!important;flex:1;scrollbar-width:thin;overscroll-behavior:contain
+}
+.wm-app #column_l #p16 .pTable {flex:none;margin:0 0 10px}
+.wm-app #column_l #p16events .p3eventsTable {width:100%}
+.wm-app #column_l :is(#p17,#p17title) {margin-left:0!important}
+.wm-app #column_l #devListToolbarViewIcons3 {
+  order:2;position:static;display:flex;align-items:center;gap:6px;margin:0;padding:0;height:auto;float:none
+}
+.wm-app #column_l :is(#p17info2,#p17graph) > table {
+  background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-spacing:0;
+  border-radius:12px;margin:0 0 12px;table-layout:fixed;width:100%;padding:14px 18px
+}
+.wm-app #p17info :is(#p17info2,#p17graph) > table > tbody > tr > td:first-child {display:none}
+.wm-app #p17info :is(#p17info2,#p17graph) > table > tbody > tr > td > div {margin:0!important}
+.wm-app #column_l #p17info .DevSt {
+  display:flex;align-items:center;gap:9px;border:0;color:var(--ink);font:600 15px/24px var(--wm-font);padding:0 0 10px
+}
+.wm-app #p17info .DevSt svg,.wm-app #p18html h4 svg {color:var(--brand)}
+.wm-app #p17info2 td table {table-layout:fixed;border-spacing:0;color:var(--ink);font:14px/21px var(--wm-font)}
+.wm-app #p17info2 td table td {overflow-wrap:anywhere;white-space:normal;vertical-align:top;padding:6px 0}
+.wm-app #p17info2 td table td:first-child:not(:only-child) {width:27%;color:var(--muted);font-size:13px}
+.wm-app #p17info2 td table td:nth-child(2) {text-align:left!important;user-select:text}
+.wm-app #p17info2 td table td.wm-device-id {user-select:all;font:13px/21px Consolas,monospace}
+.wm-app #p17info2 .style10 {background:var(--canvas)!important;color:var(--ink);border:1px solid var(--rule);padding:10px 14px!important;border-radius:8px!important}
+.wm-app #p17info2 .wm-network .DevSt + div > table > tbody {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr))}
+.wm-app #p17info2 .wm-network .DevSt + div > table > tbody > tr > td {display:block;padding:0}
+.wm-app #p17info2 .wm-network .style10 td {padding:3px 0;font-size:13px}
+.wm-app #p17info2 .wm-network .style10 td:first-child {width:82px}
+.wm-app #p17info2 .wm-network .style10 b {color:var(--brand)}
+.wm-app #column_l #p18toolbar {
+  flex:none;border:1px solid var(--rule);border-radius:11px;gap:12px;margin-bottom:12px
+}
+.wm-app #column_l #p18SearchInput,.wm-app #column_l #p15consoleText {
+  border:1px solid var(--rule);background:var(--canvas);color:var(--ink);border-radius:7px;
+  padding:6px 10px;box-sizing:border-box;font:14px/20px var(--wm-font);height:34px;min-width:0
+}
+.wm-app #column_l #p18SearchInput {flex:1 1 185px;max-width:360px}
+.wm-app #column_l :is(#p18SearchInput,#p15consoleText)::placeholder {color:var(--muted);opacity:1}
+.wm-app #p18toolbar label {display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.wm-app #p18Status {color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto!important}
+.wm-app #column_l #p18info {padding:0!important;background:var(--paper);border:1px solid var(--rule);border-radius:11px}
+.wm-app #column_l #p18html {color:var(--ink);background:transparent}
+.wm-app #column_l #p18html h4 {
+  margin:0!important;padding:13px 14px!important;border:0!important;
+  display:flex;align-items:center;gap:8px;font:600 15px/22px var(--wm-font);color:var(--ink)
+}
+.wm-app #column_l #p18html table {min-width:625px;width:100%;table-layout:fixed;border-spacing:0;border-collapse:separate!important;background:transparent!important;border:0!important}
+.wm-app #column_l #p18html table tr {background:transparent!important}
+.wm-app #column_l #p18html table tbody tr:hover {background:var(--hover)!important}
+.wm-app #column_l #p18html table :is(th,td) {
+  border:0!important;border-bottom:1px solid var(--rule)!important;color:var(--ink)!important;
+  padding:10px 12px!important;overflow-wrap:anywhere;font:13px/20px var(--wm-font);background:transparent!important
+}
+.wm-app #column_l #p18html table th {
+  background:var(--canvas)!important;color:var(--muted)!important;position:sticky;top:0;z-index:1;width:auto!important;font-weight:600
+}
+.wm-app #column_l #p18html table td:first-child {font-weight:600;font-size:14px}
+.wm-app #column_l #p18html table th:first-child {width:26%!important}
+.wm-app #column_l #p18html table th:nth-child(2) {width:15%!important}
+.wm-app #column_l #p18html table th:nth-child(4) {width:94px!important}
+.wm-app #column_l #p18html table th:nth-child(5):not(:last-child) {width:14%!important}
+.wm-app #column_l #p18html table th:last-child {width:68px!important}
+.wm-app #p18html table:not(:has(tbody :is(input,button,a))) tr > :last-child:not([colspan]) {display:none}
+.wm-app #column_l #p18html table td input {color:var(--danger);font-size:13px}
+.wm-app #column_l #consoleTable {
+  flex:1;display:block;width:100%;height:auto;min-height:220px;overflow:hidden;border:1px solid var(--rule);border-radius:12px
+}
+.wm-app #consoleTable > tbody {display:grid;height:100%;grid-template: auto auto minmax(0,1fr) auto / minmax(0,1fr)}
+.wm-app #consoleTable > tbody > tr,.wm-app #consoleTable > tbody > tr > td {display:block;min-height:0;min-width:0}
+.wm-app #column_l #consoleTable #p15agentConsole {height:100%!important;max-height:none!important;background:#0b1220}
+.wm-app #column_l #consoleTable #p15agentConsoleText {
+  width:100%!important;height:100%!important;max-height:none!important;overflow:auto;box-sizing:border-box;
+  padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d6e5fa;scrollbar-width:thin;
+  font:14px/1.65 Consolas,"Microsoft YaHei UI",monospace;user-select:text
+}
+.wm-app #column_l #p15statetext {height:auto;padding:0;font-weight:600}
+.wm-app #column_l #p15coreName {font-size:13px;color:var(--muted)}
+.wm-app #column_l #consoleTable .areaFoot table {width:100%;border-spacing:0}
+.wm-app #column_l #consoleTable .areaFoot select {max-width:110px}
+@media(max-width:700px) {
+  .wm-app #column_l :is(#p10,#p11,#p12,#p13,#p15,#p16,#p17,#p18) h1 > span {padding:0;margin:0;border:none}
+  .wm-app #column_l #p17info2 > table {padding:10px}
+  .wm-app #p17info2 td table td:first-child:not(:only-child) {width:100px}
+  .wm-app #column_l #p18toolbar {gap:8px}
+}
+
+.wm-app #column_l #deskarea4 :is(#DeskInputLockedButton,#DeskRecordButton:has(img[src$="-red.png"])) {color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)}
+
+.wm-app #column_l #p18toolbar label[hidden] {display:none}
+.wm-app #column_l #p18html > div[style*="color:#cc0000"] {color:var(--danger)!important}
+.wm-app #column_l #p18html td[colspan] {font-weight:400!important;padding:34px 12px!important;color:var(--muted)!important}
+.wm-app #p10info #p10html3 [onclick^="p10showDeleteNodeDialog"] {color:var(--danger)}
+.wm-app #p10info #p10html4 :is(td,th) {padding:10px 14px!important}
+.wm-app #p10info #p10html4 i {font-style:normal;color:var(--muted)}
+.wm-app #p10info #p10html4 img[src*="add"] {vertical-align:middle}
+.wm-app #deskarea3x {position:relative}
+.wm-app #deskarea3x .wm-frame-wait:not(:empty) {
+  pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);top:18px;
+  padding:7px 14px;width:max-content;max-width:85%;color:#edf4ff;background:#233652;
+  font:13px/21px var(--wm-font);border-radius:8px;text-align:center
+}
+
+/* Keep native full-screen transitions and its exit control within the tool row. */
+body.wm-app.fulldesk #container {min-width:0;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body.wm-app.fulldesk :is(#masthead,#page_leftbar,#topbar,#footer,#p11title,#p12title) {display:none!important}
+body.wm-app.fulldesk #column_l {padding:0;min-height:0;overflow:hidden}
+body.wm-app.fulldesk #column_l :is(#p11,#p12) {padding:0;min-height:0}
+body.wm-app.fulldesk #column_l :is(#deskarea0,#termTable) {
+  position:relative;inset:auto;box-sizing:border-box;border:0;border-radius:0;height:100%!important;min-height:0
+}
+.wm-app #column_l :is(#idx_deskFullBtn2,#idx_termFullBtn2).wm-icon-tool {order:5;margin-left:4px}
+.wm-app:not(.fulldesk) #column_l :is(#idx_deskFullBtn2,#idx_termFullBtn2).wm-icon-tool {display:none}
+@media(max-width:770px) {
+  .wm-app #column_l #p18html table:not(:has(tbody :is(input,button,a))) {min-width:480px}
+  .wm-app #column_l #p18html table :is(th,td) {padding:8px 6px!important;font-size:13px}
+  .wm-app #column_l #p18html table th:nth-child(4) {width:80px!important}
+  .wm-app #column_l #p18html table th:nth-child(5):not(:last-child) {width:10%!important}
+}
