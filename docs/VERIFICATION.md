@@ -2,7 +2,21 @@
 
 ## 自动检查
 
-在根目录运行 node --test server/fleet.test.cjs。测试涵盖设备身份、换装回执、断线处理、网络限制和团队任务。macOS 专用脚本与 Swift 测试需要独立的 Mac 构建环境。
+推送到 `main` 或提交拉取请求时，[GitHub Actions](../.github/workflows/ci.yml) 自动运行以下检查，也可以在 Actions 页面手动运行。
+
+- Linux 检查脚本语法、发现工具的命令行参数、设备管理、前端登记状态，以及断网和地址变化后的启动行为。
+- macOS 编译 Swift 测试，检查重试与重启恢复。服务端验证临时设备的身份证明，检查同一设备重复初始化后身份稳定、不同设备可区分、旧证明无法用于新请求。
+
+在仓库根目录使用 Node.js 24 和 Python 3.12 复现核心检查。
+
+```sh
+python -m pip install -r requirements.txt
+python discover.py --help
+node --test server/fleet.test.cjs
+node packaging/assistant/check-list.cjs
+```
+
+网络恢复模拟需在非 root 用户的临时目录中运行 `bash /path/to/WeMini-Pro/packaging/lan6/test-office-start.sh`。Swift 编译命令见工作流。自动检查不连接现场设备，不安装或发布客户端。
 
 ## 一台测试机的验收
 

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check scripts and discovery CLI
+        run: |
+          git ls-files -z '*.cjs' '*.js' | xargs -0 -n1 node --check
+          for file in packaging/{lan6,assistant}/*.sh packaging/assistant/{pre,post}install{,8}; do
+            bash -n "$file"
+          done
+          python -m pip install -r requirements.txt
+          python -m compileall -q discover.py packaging
+          python discover.py --help
+      - name: Test fleet and onboarding
+        run: |
+          node --test server/fleet.test.cjs
+          node packaging/assistant/check-list.cjs
+      - name: Simulate office network recovery
+        working-directory: ${{ runner.temp }}
+        run: bash "$GITHUB_WORKSPACE/packaging/lan6/test-office-start.sh"
+
+  assistant:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test retry policy and verify Swift identities on the server
+        working-directory: packaging/assistant
+        run: |
+          swiftc Retry.swift TestRetry.swift -o "$RUNNER_TEMP/test-retry"
+          "$RUNNER_TEMP/test-retry"
+          swiftc Identity.swift TestIdentity.swift -o "$RUNNER_TEMP/test-identity"
+          node check-identity.cjs "$RUNNER_TEMP/test-identity"
