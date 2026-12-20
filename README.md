@@ -8,11 +8,16 @@
 
 ## 先在本机检查
 
-安装 Node.js 22 或更高版本，在仓库根目录运行下列命令。测试使用临时目录和模拟设备，无需登录服务器。
+安装 Node.js 22 或更高版本，自动测试使用 Node.js 24。在仓库根目录运行以下两条命令，分别验证设备管理和前端登记状态。无需管理员账号、内网访问或真实 Mac。
 
 ~~~sh
 node --test server/fleet.test.cjs
+node packaging/assistant/check-list.cjs
 ~~~
+
+两条命令都应正常退出，服务端测试报告中失败数为零，前端输出 `Device card status checks passed`。如需检查 Python 发现工具、网络恢复和 Swift 客户端，请按[自动检查说明](docs/VERIFICATION.md#自动检查)操作。
+
+`discover.py` 和 `Test-WeMini.ps1` 用于现场网络和主机检查。只验证安装时可执行 `python discover.py --help` 查看参数，不需要扫描局域网或连接设备。
 
 ## 项目结构
 
